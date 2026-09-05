@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.michelhelsdingen.atag-zone",
-  "version": "1.0.6",
+  "version": "1.1.0",
   "compatibility": ">=13.0.0",
   "sdk": 3,
   "platforms": [
@@ -14,8 +14,8 @@
     "nl": "ATAG Zone"
   },
   "description": {
-    "en": "Read out your ATAG Zone connected boiler and room thermostat: room and outdoor temperature, target temperature, water pressure and burner status. Also works with Ariston NET (same cloud platform). Chaffoteaux and ELCO are selectable but untested. Writing to the boiler (target temperature, mode) is off by default; enable it in the app settings once you have confirmed it works for your installation.",
-    "nl": "Lees je ATAG Zone cv-ketel en kamerthermostaat uit: kamer- en buitentemperatuur, doeltemperatuur, waterdruk en brander-status. Werkt ook met Ariston NET (zelfde cloudplatform). Chaffoteaux en ELCO zijn kiesbaar maar ongetest. Schrijven naar de ketel (doeltemperatuur, modus) staat standaard uit; zet dit aan in de app-instellingen zodra je hebt gecontroleerd dat het voor jouw installatie werkt."
+    "en": "Read out your ATAG Zone connected boiler and room thermostat: room and outdoor temperature, target temperature, water pressure and burner status. You log in with the same account you use in the ATAG Zone or Ariston NET app; the app finds the right portal itself. Also works with Chaffoteaux and ELCO, which use the same platform but are untested. Writing to the boiler (target temperature, mode) is off by default; enable it in the app settings once you have confirmed it works for your installation.",
+    "nl": "Lees je ATAG Zone cv-ketel en kamerthermostaat uit: kamer- en buitentemperatuur, doeltemperatuur, waterdruk en brander-status. Je logt in met hetzelfde account als in de ATAG Zone- of Ariston NET-app; de app zoekt zelf de juiste portal erbij. Werkt ook met Chaffoteaux en ELCO, die hetzelfde platform gebruiken maar ongetest zijn. Schrijven naar de ketel (doeltemperatuur, modus) staat standaard uit; zet dit aan in de app-instellingen zodra je hebt gecontroleerd dat het voor jouw installatie werkt."
   },
   "category": "climate",
   "images": {
@@ -233,24 +233,24 @@
           "template": "login_credentials",
           "options": {
             "title": {
-              "en": "Log in with your account",
-              "nl": "Log in met je account"
+              "en": "Log in with your ATAG Zone or Ariston NET account",
+              "nl": "Log in met je ATAG Zone- of Ariston NET-account"
             },
             "usernameLabel": {
               "en": "E-mail address",
               "nl": "E-mailadres"
             },
             "usernamePlaceholder": {
-              "en": "john@doe.com",
-              "nl": "jij@voorbeeld.nl"
+              "en": "The e-mail address of your ATAG or Ariston app",
+              "nl": "Het e-mailadres van je ATAG- of Ariston-app"
             },
             "passwordLabel": {
               "en": "Password",
               "nl": "Wachtwoord"
             },
             "passwordPlaceholder": {
-              "en": "Password",
-              "nl": "Wachtwoord"
+              "en": "The password of that same account",
+              "nl": "Het wachtwoord van datzelfde account"
             }
           }
         },
