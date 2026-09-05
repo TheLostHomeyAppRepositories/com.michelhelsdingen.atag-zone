@@ -1,6 +1,6 @@
 {
   "id": "com.michelhelsdingen.atag-zone",
-  "version": "1.0.4",
+  "version": "1.0.6",
   "compatibility": ">=13.0.0",
   "sdk": 3,
   "platforms": [

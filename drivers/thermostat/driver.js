@@ -3,11 +3,16 @@
 // Driver voor de Ariston NET / ATAG Zone / Chaffoteaux / ELCO
 // boiler/thermostaat.
 //
-// Custom pairing flow: login-scherm (merk + e-mail + wachtwoord) gevolgd
-// door een lijst met installaties (plants) op dat account. Zie
-// pair/login.html en pair/list_devices.html. Credentials komen alleen in
-// het device-object ("store"), nooit in "data" (dat wordt door de API van
-// het apparaat geeexposeerd).
+// Pairing gebruikt de ingebouwde schermen van Homey: login_credentials
+// voor e-mail en wachtwoord, daarna list_devices en add_devices. Er zijn
+// dus geen eigen HTML-pagina's meer; die gaven problemen en zijn hier ook
+// niet nodig. Credentials komen alleen in het device-object ("store"),
+// nooit in "data" (dat wordt door de API van het apparaat geexposeerd).
+//
+// Het merk wordt niet aan de gebruiker gevraagd. De ingebouwde
+// inlogpagina heeft daar geen veld voor, en de gebruiker weet meestal
+// niet welke portal achter zijn account zit. We proberen de merken
+// daarom op volgorde tot er een inlogt.
 //
 // Deze merken delen hetzelfde remotethermo cloudplatform (bevestigd in
 // NOTES.md voor Ariston/ATAG: zelfde account, byte-identieke data via
@@ -38,77 +43,68 @@ class AristonThermostatDriver extends Homey.Driver {
       plants: [],
     };
 
-    session.setHandler('get_brands', async () => ({
-      brands: BRANDS.map((b) => ({ id: b.id, name: b.name })),
-      default_brand_id: DEFAULT_BRAND_ID,
-    }));
+    // Probeer de merken op volgorde; het merk dat inlogt wint. Het
+    // standaardmerk gaat voorop, dat scheelt de meeste gebruikers drie
+    // mislukte pogingen.
+    const merkVolgorde = [
+      getBrand(DEFAULT_BRAND_ID),
+      ...BRANDS.filter((b) => b.id !== DEFAULT_BRAND_ID),
+    ];
 
     session.setHandler('login', async (data) => {
       const username = ((data && data.username) || '').trim();
       const password = (data && data.password) || '';
-      const brandId = (data && data.brand_id) || DEFAULT_BRAND_ID;
-      const brand = getBrand(brandId);
 
       if (!username || !password) {
-        return { success: false, error: 'Vul e-mail en wachtwoord in.' };
+        throw new Error('Vul e-mail en wachtwoord in.');
       }
 
-      const client = new AristonClient(username, password, brand.apiUrl);
-      let plants;
-      try {
-        await client.login();
-        plants = await client.getPlants();
-      } catch (err) {
-        if (err instanceof AristonAuthError) {
-          return {
-            success: false,
-            error: `Inloggen bij ${brand.name} mislukt. Controleer e-mail en wachtwoord.`,
-          };
+      let laatsteVerbindingsfout = null;
+
+      for (const brand of merkVolgorde) {
+        const client = new AristonClient(username, password, brand.apiUrl);
+        try {
+          await client.login();
+          const plants = await client.getPlants();
+          if (!plants || plants.length === 0) {
+            // Ingelogd, maar geen installaties: verder zoeken heeft geen zin.
+            throw new Error(`Ingelogd bij ${brand.name}, maar er staan geen installaties op dit account.`);
+          }
+          pairState.username = username;
+          pairState.password = password;
+          pairState.brandId = brand.id;
+          pairState.plants = plants;
+          this.log(`Pairing login OK via ${brand.name}, ${plants.length} plant(en) gevonden`);
+          return true;
+        } catch (err) {
+          if (err instanceof AristonAuthError) {
+            continue; // ander merk proberen
+          }
+          if (err instanceof AristonConnectionError) {
+            laatsteVerbindingsfout = err;
+            continue;
+          }
+          throw err;
         }
-        if (err instanceof AristonConnectionError) {
-          return { success: false, error: `Kan ${brand.name} niet bereiken: ${err.message}` };
-        }
-        throw err;
       }
 
-      if (!plants || plants.length === 0) {
-        return { success: false, error: 'Geen installaties gevonden op dit account.' };
+      if (laatsteVerbindingsfout) {
+        throw new Error(`Kan de servers niet bereiken: ${laatsteVerbindingsfout.message}`);
       }
-
-      pairState.username = username;
-      pairState.password = password;
-      pairState.brandId = brand.id;
-      pairState.plants = plants;
-      this.log(`Pairing login OK via ${brand.name}, ${plants.length} plant(en) gevonden`);
-      return { success: true };
+      return false;
     });
 
-    session.setHandler('list_plants', async () => pairState.plants.map((plant) => ({
-      gw: plant.gw || '',
-      name: plant.name || plant.gw || 'Boiler',
+    session.setHandler('list_devices', async () => pairState.plants.map((plant) => ({
+      name: plant.name || plant.gw || 'CV-ketel',
+      data: { id: plant.gw },
+      store: {
+        username: pairState.username,
+        password: pairState.password,
+        brand_id: pairState.brandId,
+      },
     })));
-
-    session.setHandler('select_plant', async (data) => {
-      const gw = (data && data.gw) || '';
-      const plant = pairState.plants.find((p) => p.gw === gw);
-      if (!plant) {
-        return { success: false, error: 'Onbekende installatie.' };
-      }
-
-      return {
-        success: true,
-        device: {
-          name: plant.name || 'CV-ketel',
-          data: { id: plant.gw },
-          store: {
-            username: pairState.username,
-            password: pairState.password,
-            brand_id: pairState.brandId,
-          },
-        },
-      };
-    });
   }
+
 }
 
 module.exports = AristonThermostatDriver;
