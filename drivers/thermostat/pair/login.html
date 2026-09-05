@@ -111,7 +111,7 @@
       try {
         const result = await Homey.emit('login', { brand_id, username, password });
         if (result && result.success) {
-          Homey.showView('list_devices');
+          Homey.showView('select_plant');
         } else {
           errorEl.textContent = (result && result.error) || 'Inloggen mislukt.';
           errorEl.style.display = 'block';

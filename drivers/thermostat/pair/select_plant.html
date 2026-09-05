@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px;
+    }
+    h1 { font-size: 18px; margin-bottom: 4px; }
+    p.hint { color: #666; font-size: 13px; margin-top: 0; }
+    ul { list-style: none; padding: 0; margin-top: 16px; }
+    li {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    li:hover { border-color: #0072bc; background: #f2f8fd; }
+    li .name { font-weight: 600; font-size: 14px; }
+    li .gw { color: #888; font-size: 12px; }
+    #status { font-size: 13px; color: #666; margin-top: 16px; }
+    #error { color: #c0392b; font-size: 13px; margin-top: 12px; display: none; }
+  </style>
+</head>
+<body>
+  <h1>Kies je installatie</h1>
+  <p class="hint">Dit zijn de installaties (plants) die bij dit account horen.</p>
+
+  <ul id="plants"></ul>
+  <div id="status">Laden...</div>
+  <div id="error"></div>
+
+  <script type="application/javascript">
+    var listEl = document.getElementById('plants');
+    var statusEl = document.getElementById('status');
+    var errorEl = document.getElementById('error');
+
+    function toonFout(tekst) {
+      statusEl.style.display = 'none';
+      errorEl.style.display = 'block';
+      errorEl.textContent = tekst;
+    }
+
+    function selectPlant(gw) {
+      errorEl.style.display = 'none';
+      statusEl.style.display = 'block';
+      statusEl.textContent = 'Apparaat toevoegen...';
+
+      Homey.emit('select_plant', { gw: gw })
+        .then(function (result) {
+          if (!result || !result.success) {
+            toonFout((result && result.error) || 'Toevoegen mislukt.');
+            return;
+          }
+          return Homey.createDevice(result.device).then(function () {
+            Homey.done();
+          });
+        })
+        .catch(function (err) {
+          toonFout('Toevoegen mislukt: ' + (err && err.message ? err.message : err));
+        });
+    }
+
+    Homey.emit('list_plants', {})
+      .then(function (plants) {
+        listEl.innerHTML = '';
+
+        if (!plants || plants.length === 0) {
+          statusEl.style.display = 'block';
+          statusEl.textContent = 'Geen installaties gevonden.';
+          return;
+        }
+
+        statusEl.style.display = 'none';
+        plants.forEach(function (plant) {
+          var li = document.createElement('li');
+          li.innerHTML = '<div class="name"></div><div class="gw"></div>';
+          li.querySelector('.name').textContent = plant.name;
+          li.querySelector('.gw').textContent = plant.gw;
+          li.addEventListener('click', function () { selectPlant(plant.gw); });
+          listEl.appendChild(li);
+        });
+      })
+      .catch(function (err) {
+        toonFout('Kon installaties niet laden: ' + (err && err.message ? err.message : err));
+      });
+  </script>
+</body>
+</html>
