@@ -10,5 +10,13 @@
   "1.0.2": {
     "en": "Fixed the settings screen: it no longer keeps loading.",
     "nl": "Instellingenscherm hersteld: hij blijft niet meer laden."
+  },
+  "1.1.0": {
+    "en": "Pairing now uses Homey's standard screens. You sign in with the account of your ATAG Zone or Ariston NET app and the app finds the right portal by itself.",
+    "nl": "Koppelen werkt nu via de standaardschermen van Homey. Je logt in met het account van je ATAG Zone- of Ariston NET-app, de app zoekt zelf de juiste portal erbij."
+  },
+  "1.2.0": {
+    "en": "New artwork for the app and the boiler, shorter store texts, and the English readme is now actually in English.",
+    "nl": "Nieuwe illustraties voor de app en de ketel, kortere teksten in de App Store, en de Engelse readme is nu ook echt Engels."
   }
 }

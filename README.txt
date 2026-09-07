@@ -1,29 +1,5 @@
-ATAG Zone voor Homey
+A central heating boiler rarely asks for attention, right up until something is off. This app brings your installation into Homey, so you can see how warm it is inside, what has been set, and whether everything is in good shape. You sign in with the same account you already use in your manufacturer's app, pick your installation from the list, and that is it.
 
-Lees je cv-ketel en kamerthermostaat uit via het remotethermo-platform, hetzelfde platform als de ATAG Zone-app op je telefoon.
+From there your heating becomes part of your Flows, so a change reaches you while it is still easy to act on, instead of once the house has gone cold. The app only reads by default. Setting the temperature and the mode is built in, but stays switched off until you enable it yourself, so nothing about your heating changes unless you want it to.
 
-Wat je nodig hebt:
-Het e-mailadres en wachtwoord waarmee je inlogt in de ATAG Zone-app of de Ariston NET-app. Dat is een account bij de fabrikant, niet je Homey-account, en ook geen code van de ketel zelf. Heb je die app op je telefoon staan en werkt hij daar, dan werkt hij hier ook. Je hoeft niet te weten welke portal bij je account hoort: de app probeert ze zelf en pakt de juiste.
-
-Toevoegen:
-Kies Apparaat toevoegen, dan ATAG Zone, log in, en kies je installatie uit de lijst. Staat er niets in de lijst, dan is er op dat account geen installatie geregistreerd. Controleer dat eerst in de app van de fabrikant.
-
-Wat je in Homey ziet:
-- Kamertemperatuur en ingestelde temperatuur
-- Buitentemperatuur
-- Waterdruk van de cv-installatie
-- Of de ketel brandt
-
-Flowkaarten:
-- Als de ketel gaat branden of stopt
-- Als de waterdruk lager is dan een waarde die je zelf kiest, handig om bijvatten op tijd te merken
-
-Merken:
-ATAG Zone en Ariston NET zijn getest met een echte installatie. Chaffoteaux en ELCO gebruiken hetzelfde platform en werken naar verwachting, maar zijn niet getest.
-
-Veilig standaard:
-De app leest alleen. Het instellen van de temperatuur en de modus zit er wel in, maar staat uit tot je het zelf aanzet in de app-instellingen. Zo verandert er niets aan je verwarming zolang je dat niet wilt.
-
-Deze app is niet gemaakt of goedgekeurd door ATAG of Ariston Group.
-
-Gemaakt door Michel Helsdingen, Vakwark.ai
+This app is not made or endorsed by ATAG or Ariston Group.
