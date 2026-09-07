@@ -18,5 +18,9 @@
   "1.2.0": {
     "en": "New artwork for the app and the boiler, shorter store texts, and the English readme is now actually in English.",
     "nl": "Nieuwe illustraties voor de app en de ketel, kortere teksten in de App Store, en de Engelse readme is nu ook echt Engels."
+  },
+  "1.2.1": {
+    "en": "New images. The app now shows a room at dusk with the thermostat on the wall, and the driver shows the thermostat itself on a white background.",
+    "nl": "Nieuwe afbeeldingen. De app toont nu een kamer bij avondlicht met de thermostaat aan de muur, de driver toont de thermostaat zelf op een witte achtergrond."
   }
 }
