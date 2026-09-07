@@ -148,35 +148,59 @@ def thermostaat(beeld, pad):
     return beeld.convert("RGB")
 
 def detail(pad):
-    """Close-up: de thermostaat groot in beeld, strijklicht van linksboven, de
-    muur eromheen met diepte. Geen raam en geen radiator."""
-    SCHADUW = meng(DIEP, (0x4B, 0x36, 0x28), 0.62)   # warme schaduw, klein tikje blauw erin
-    lx, ly = 0.20, 0.14
+    """Close-up: de thermostaat groot in beeld tegen een muur met echt licht.
+    De muur krijgt grofkorrelige vlekken zodat het pleisterwerk lijkt en niet
+    plastic, het licht komt van linksboven en rechts staat de aanzet van een
+    wandhoek. Dat laatste maakt er een plek van in plaats van een productfoto."""
+    SCHADUW = meng(DIEP, (0x4B, 0x36, 0x28), 0.62)
+    lx, ly = 0.16, 0.10
     def f(u, v):
-        d = math.hypot((u-lx), (v-ly)*0.80) / 1.10
-        return meng(WARM, MUUR, d*1.25) if d < 0.70 else meng(MUUR, SCHADUW, (d-0.70)*1.55)
+        d = math.hypot((u-lx), (v-ly)*0.80) / 1.14
+        return meng(WARM, MUUR, d*1.22) if d < 0.72 else meng(MUUR, SCHADUW, (d-0.72)*1.45)
     beeld = verloop(B, H, f)
 
-    # onscherpe suggestie van het raamlicht; de randen vallen buiten beeld zodat
-    # er geen zichtbare boog in de muur komt te staan
+    # strijklicht uit een raam buiten beeld; de randen vallen buiten het kader
     laag = Image.new("L", (B, H), 0)
     ImageDraw.Draw(laag).polygon(
-        [(int(-.30*B), int(-.10*H)), (int(.42*B), int(-.20*H)),
-         (int(.92*B), int(1.20*H)), (int(.06*B), int(1.24*H))], fill=112)
-    laag = laag.filter(ImageFilter.GaussianBlur(int(72*S)))
-    beeld = Image.composite(Image.new("RGB", (B, H), (0xFF, 0xEF, 0xD6)), beeld, laag)
+        [(int(-.34*B), int(-.12*H)), (int(.40*B), int(-.22*H)),
+         (int(.88*B), int(1.22*H)), (int(.02*B), int(1.26*H))], fill=116)
+    laag = laag.filter(ImageFilter.GaussianBlur(int(76*S)))
+    beeld = Image.composite(Image.new("RGB", (B, H), (0xFF, 0xF0, 0xD8)), beeld, laag)
+
+    # pleisterwerk: grove vlekken, veel zachter dan de korrel in afwerking()
+    random.seed(19)
+    vlek = Image.new("L", (B//26, H//26))
+    vlek.putdata([random.gauss(128, 26) for _ in range(vlek.width*vlek.height)])
+    vlek = vlek.resize((B, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(int(3*S)))
+    beeld = Image.blend(beeld, Image.merge("RGB", (vlek, vlek, vlek)), 0.055)
+
+    # aanzet van de wandhoek rechts: geeft de muur diepte en maakt het een plek
+    hoek = int(0.845*B)
+    zij = Image.new("RGBA", (B, H), (0, 0, 0, 0))
+    tz = ImageDraw.Draw(zij)
+    for i in range(B - hoek):
+        k = i / max(1, B - hoek)
+        # de wegdraaiende muur wordt snel donker, zo leest de knik als een hoek
+        tz.line([(hoek+i, 0), (hoek+i, H)], fill=meng(MUUR, SCHADUW, 0.42 + (k**0.55)*0.52) + (255,))
+    # de hoeklijst zelf vangt nog een streepje licht
+    tz.line([(hoek, 0), (hoek, H)], fill=meng(MUUR, WARM, 0.55) + (255,), width=int(3*S))
+    zij = zij.filter(ImageFilter.GaussianBlur(int(3*S)))
+    beeld = Image.alpha_composite(beeld.convert("RGBA"), zij).convert("RGB")
 
     app = Image.open(pad).convert("RGBA")
-    br = int(432*S)
+    br = int(408*S)
     app = app.resize((br, int(br*app.height/app.width)), Image.LANCZOS)
-    x, y = int(196*S), int(140*S)
+    x, y = int(178*S), int(146*S)
 
-    schaduw = Image.new("RGBA", (B, H), (0, 0, 0, 0))
-    vorm = Image.new("RGBA", app.size, (0, 0, 0, 0))
-    vorm.paste((10, 24, 40, 175), (0, 0), app)
-    schaduw.paste(vorm, (x+int(26*S), y+int(34*S)), vorm)
-    schaduw = schaduw.filter(ImageFilter.GaussianBlur(int(26*S)))
-    beeld = Image.alpha_composite(beeld.convert("RGBA"), schaduw)
+    # twee schaduwen: een brede zachte en een smalle contactschaduw, zodat het
+    # apparaat op de muur zit en er niet voor zweeft
+    beeld = beeld.convert("RGBA")
+    for verspring, vervaag, dekking in ((int(30*S), int(30*S), 150), (int(7*S), int(7*S), 120)):
+        vorm = Image.new("RGBA", app.size, (0, 0, 0, 0))
+        vorm.paste((10, 24, 40, dekking), (0, 0), app)
+        vlak = Image.new("RGBA", (B, H), (0, 0, 0, 0))
+        vlak.paste(vorm, (x+verspring, y+int(verspring*1.25)), vorm)
+        beeld = Image.alpha_composite(beeld, vlak.filter(ImageFilter.GaussianBlur(vervaag)))
     beeld.paste(app, (x, y), app)
     return beeld.convert("RGB")
 
