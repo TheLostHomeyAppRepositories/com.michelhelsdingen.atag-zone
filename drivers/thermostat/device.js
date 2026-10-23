@@ -22,6 +22,9 @@ const {
 const DEFAULT_POLL_INTERVAL = 180;
 const MIN_POLL_INTERVAL = 60;
 const UNAVAILABLE_AFTER_FAILURES = 2;
+const DEFAULT_DEROGA_HOURS = 3;
+const ZONE_MODE_TIME_PROGRAM = 3;
+const UTC_OFFSET_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 // ZoneMode (Ariston) <-> thermostat_mode (Homey capabilitiesOptions.values)
 const ZONE_MODE_TO_CAPABILITY = { 0: 'off', 2: 'heat', 3: 'auto' };
@@ -32,6 +35,9 @@ class AristonThermostatDevice extends Homey.Device {
     this._pollTimer = null;
     this._consecutiveFailures = 0;
     this._lastData = null;
+    this._utcOffsetMin = null;
+    this._utcOffsetAt = 0;
+    this._derogaActive = null;
 
     const store = this.getStore();
     const username = store.username || '';
@@ -72,6 +78,50 @@ class AristonThermostatDevice extends Homey.Device {
     } catch (err) {
       return false;
     }
+  }
+
+  // De cloud leest expiresOn in de LOKALE tijd van de ketel, niet in UTC
+  // (gemeten 23-10-2026: een einddatum van 19:00 werd om 20:11 lokaal als
+  // verlopen gezien terwijl 19:00 UTC nog in de toekomst lag). De plants-respons
+  // geeft die offset als utcOft in minuten, inclusief zomertijd.
+  async _utcOffset() {
+    // Niet eeuwig vasthouden: utcOft verschuift bij de overgang naar winter- of
+    // zomertijd, en de app draait maanden door zonder herstart.
+    const vers = Date.now() - this._utcOffsetAt < UTC_OFFSET_MAX_AGE_MS;
+    if (this._utcOffsetMin !== null && vers) return this._utcOffsetMin;
+    try {
+      const plants = await this._client.getPlants();
+      const plant = plants.find((p) => p.gw === this._gw);
+      if (plant && typeof plant.utcOft === 'number') {
+        this._utcOffsetMin = plant.utcOft;
+        this._utcOffsetAt = Date.now();
+        return this._utcOffsetMin;
+      }
+    } catch (err) {
+      this.log(`utcOft niet op te halen, val terug op de tijd van Homey: ${err.message}`);
+    }
+    return -new Date().getTimezoneOffset();
+  }
+
+  // Zelfde standaard als de officiele app: nu afgerond op een kwartier plus drie
+  // uur, geschreven als lokale tijd zonder tijdzone-achtervoegsel.
+  async _derogaExpiresOn() {
+    const hours = Number(this.getSetting('deroga_hours')) || DEFAULT_DEROGA_HOURS;
+    const offset = await this._utcOffset();
+    const eind = new Date(Date.now() + (offset * 60 + hours * 3600) * 1000);
+    eind.setUTCMinutes(Math.floor(eind.getUTCMinutes() / 15) * 15, 0, 0);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${eind.getUTCFullYear()}-${pad(eind.getUTCMonth() + 1)}-${pad(eind.getUTCDate())}`
+      + `T${pad(eind.getUTCHours())}:${pad(eind.getUTCMinutes())}:00`;
+  }
+
+  // Houdt _lastData gelijk met wat we net geschreven hebben, zodat een tweede
+  // zetje binnen de tien seconden voor de herpoll niet met de oude stand vertrekt.
+  _updateLastData(itemId, zone, value, extra) {
+    const item = findItem(this._lastData || {}, itemId, zone);
+    if (!item) return;
+    item.value = value;
+    if (extra) Object.assign(item, extra);
   }
 
   _zoneNum() {
@@ -165,6 +215,15 @@ class AristonThermostatDevice extends Homey.Device {
       }
     }
 
+    // Een afgelopen afwijking laat de tegel terugspringen naar het schema. Dat is
+    // juist gedrag, maar het ziet eruit als de oude fout, dus leg het vast.
+    const deroga = findItem(data, 'ZoneDeroga', zone);
+    const derogaActive = Boolean(deroga && deroga.expiresOn);
+    if (this._derogaActive === true && !derogaActive) {
+      this.log('Tijdelijke afwijking afgelopen, het tijdprogramma bepaalt de temperatuur weer');
+    }
+    this._derogaActive = derogaActive;
+
     const zoneMode = findItem(data, 'ZoneMode', zone);
     if (zoneMode && zoneMode.value !== null && zoneMode.value !== undefined) {
       const mapped = ZONE_MODE_TO_CAPABILITY[Number(zoneMode.value)];
@@ -194,14 +253,38 @@ class AristonThermostatDevice extends Homey.Device {
       );
     }
     const zone = this._zoneNum();
-    const currentItem = findItem(this._lastData || {}, 'ZoneComfortTemp', zone);
-    const currentValue = currentItem ? currentItem.value : null;
+    const modeItem = findItem(this._lastData || {}, 'ZoneMode', zone);
+    const inTimeProgram = modeItem && Number(modeItem.value) === ZONE_MODE_TIME_PROGRAM;
 
     if (!this._client.isAuthenticated) {
       await this._client.login();
     }
-    await this._client.setProperty(this._gw, this._features, 'ZoneComfortTemp', value, currentValue, zone);
-    this.log(`target_temperature -> ${value} (ZoneComfortTemp, zone ${zone})`);
+
+    if (inTimeProgram) {
+      // In Tijdprogramma komt de actieve temperatuur uit het tijdprogramma zelf
+      // (baseTemp plus een offset per tijdvak), niet uit ZoneComfortTemp. Die
+      // schrijven verandert daar niets en de volgende poll draaide de tegel
+      // terug. De cloud neemt hier alleen een tijdelijke afwijking aan.
+      const derogaItem = findItem(this._lastData || {}, 'ZoneDeroga', zone);
+      const expiresOn = await this._derogaExpiresOn();
+      await this._client.setProperty(
+        this._gw, this._features, 'ZoneDeroga', value,
+        derogaItem ? derogaItem.value : 0, zone, { expiresOn },
+      );
+      this._updateLastData('ZoneDeroga', zone, value, { expiresOn });
+      this.log(`target_temperature -> ${value} (ZoneDeroga tot ${expiresOn}, zone ${zone})`);
+    } else {
+      const currentItem = findItem(this._lastData || {}, 'ZoneComfortTemp', zone);
+      const currentValue = currentItem ? currentItem.value : null;
+      await this._client.setProperty(this._gw, this._features, 'ZoneComfortTemp', value, currentValue, zone);
+      this._updateLastData('ZoneComfortTemp', zone, value);
+      this.log(`target_temperature -> ${value} (ZoneComfortTemp, zone ${zone})`);
+    }
+
+    // Snel opnieuw pollen: een {"success":true} van deze cloud garandeert niet
+    // dat de waarde is overgenomen, dus de tegel moet binnen seconden de echte
+    // stand tonen in plaats van na een hele pollronde.
+    this._schedulePoll(10000);
   }
 
   async _onSetThermostatMode(value) {
@@ -224,7 +307,9 @@ class AristonThermostatDevice extends Homey.Device {
       await this._client.login();
     }
     await this._client.setProperty(this._gw, this._features, 'ZoneMode', modeValue, currentValue, zone);
+    this._updateLastData('ZoneMode', zone, modeValue);
     this.log(`thermostat_mode -> ${value} (ZoneMode=${modeValue}, zone ${zone})`);
+    this._schedulePoll(10000);
   }
 
   async onDeleted() {

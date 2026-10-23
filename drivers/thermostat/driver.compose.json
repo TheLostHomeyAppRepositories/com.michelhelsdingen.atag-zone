@@ -128,6 +128,25 @@
             "en": "s",
             "nl": "s"
           }
+        },
+        {
+          "id": "deroga_hours",
+          "type": "number",
+          "label": {
+            "en": "Override duration in Time program (hours)",
+            "nl": "Looptijd van een afwijking in Tijdprogramma (uren)"
+          },
+          "value": 3,
+          "min": 1,
+          "max": 24,
+          "units": {
+            "en": "h",
+            "nl": "u"
+          },
+          "hint": {
+            "en": "Only applies to a zone running a time program. After this time the temporary override ends and the time program sets the temperature again.",
+            "nl": "Geldt alleen voor een zone die op een tijdprogramma staat. Na deze tijd vervalt de tijdelijke afwijking en bepaalt het tijdprogramma de temperatuur weer."
+          }
         }
       ]
     }

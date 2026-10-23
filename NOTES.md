@@ -146,9 +146,10 @@ van altijd de volledige vaste lijst te sturen zoals de Python-referentie doet.
 niet in de opties van dit toestel). `DhwMode.optTexts`: Disabled, Time Based,
 Always active (codes 0, 1, 2).
 
-## Setters (nog niet gebruikt, alleen gedocumenteerd voor later)
+## Setters (gemeten 23-10-2026, zie ook het kopje over Tijdprogramma hieronder)
 
-Voor een volgende ronde, na toestemming van Michel:
+Oorspronkelijk alleen gedocumenteerd, inmiddels end-to-end gemeten op de
+ATAG-ketel van Michel:
 
 - `POST remote/dataItems/{gw}/set?umsys=si` met body
   `{"items": [{"id": "<property>", "value": <nieuw>, "prevValue": <oud>,
@@ -157,6 +158,96 @@ Voor een volgende ronde, na toestemming van Michel:
 - Voorbeeld target-temperatuur zone: property `ZoneComfortTemp` (niet
   `ZoneDesiredTemp`, die is `readOnly: true`).
 - Voorbeeld DHW-temperatuur: property `DhwTemp`.
+
+
+## Tijdprogramma: de doeltemperatuur is daar niet te zetten (gemeten 23-10-2026)
+
+Naar aanleiding van een diagnoserapport van een gebruiker van v1.2.2: "De
+temperatuur wijzigen in Homey werkt niet; na 180 seconden springt de ingestelde
+waarde terug." Die 180 seconden is exact `DEFAULT_POLL_INTERVAL`, dus het
+terugspringen is onze eigen poll die de tegel overschrijft.
+
+Nagebouwd op Michels eigen ketel, met de zone tijdelijk op Tijdprogramma:
+
+| Tijd | Wat | Uitkomst |
+|---|---|---|
+| 19:23 | 18,5 gezet vanuit Homey, zone op Handmatig | blijft staan over twee pollrondes, cloud neemt hem over |
+| 19:33 | zone naar Tijdprogramma (ZoneMode 2 -> 3) via Homey | lukt, cloud staat op 3 |
+| 19:34 | geen gebruikersactie | poll trekt de tegel zelf van 18,5 naar 19 |
+| 19:35 | 21 gezet vanuit Homey | ZoneComfortTemp wordt 21, ZoneDesiredTemp blijft 19 |
+| 19:37 | poll | tegel springt terug naar 19 en blijft daar |
+
+**Oorzaak.** We schrijven naar `ZoneComfortTemp` (`device.js:203`) maar lezen
+`ZoneDesiredTemp` terug op `target_temperature` (`device.js:138-141`). In
+Handmatig (ZoneMode 2) zijn die twee gelijk, dus daar valt niets op. In
+Tijdprogramma (ZoneMode 3) komt de actieve waarde uit het tijdprogramma zelf:
+`GET remote/timeProgs/{gw}/ChZn{zone}?umsys=si` geeft voor deze ketel
+`baseTemp: 19`, `tick: 0.5`, `allowedTemp: [0, 8]` en per dagplan slices met een
+offset. Vrijdag na 08:00 geldt offset 0, dus 19,0 graden, precies de waarde die
+`ZoneDesiredTemp` teruggaf. De comforttemperatuur speelt daar geen rol in, dus
+hem schrijven kan de actieve waarde structureel niet verzetten.
+
+**`ZoneDeroga` IS de uitweg, maar alleen met een `expiresOn` erbij.** Eerst leek
+hij dood: een set van 0 naar 21 levert `HTTP 200 {"success":true}` terwijl de
+waarde daarna nog steeds 0 is, terwijl `ZoneComfortTemp` in dezelfde minuut met
+hetzelfde antwoord wel aankomt. **Dus `{"success":true}` van deze cloud
+garandeert niet dat de waarde is overgenomen; teruglezen is de enige toets.**
+
+De officiele client wees de weg. In `Scripts/R2/app.bundle.min.js` van het
+ATAG Zone-portaal staat `isDerogaToActivate()` met `zoneMode === timeProg`, en
+leest hij de afwijking als `null != u.expiresOn`. `ZoneDeroga` is daar dus geen
+kaal getal maar een waarde met een einddatum. Met dat veld erbij werkt het:
+
+```
+POST remote/dataItems/{gw}/set?umsys=si
+{"items":[{"id":"ZoneDeroga","value":21,"prevValue":0,"zone":1,
+           "expiresOn":"2026-10-23T23:00:00"}],"features":{...}}
+```
+Daarna: `ZoneDeroga` 21 met `expiresOn` erin, en **`ZoneDesiredTemp` 21**, bij een
+ongewijzigde `ZoneComfortTemp` van 18,5.
+
+**`expiresOn` staat in de LOKALE tijd van de ketel, niet in UTC.** Gemeten: een
+einddatum van `19:00:00` werd om 20:11 lokaal (18:11 UTC) als verlopen gezien en
+wiste de afwijking, terwijl 19:00 UTC toen nog 49 minuten weg was. Een `Z` erachter
+wordt door de server afgekapt, niet omgerekend. De offset hoeft niet geraden te
+worden: de plants-respons geeft `utcOft` in minuten (120 bij Michel, zomertijd
+inbegrepen). Een einddatum in het verleden of `expiresOn: null` haalt de afwijking
+er weer af.
+
+**`prevValue` wordt niet gecontroleerd.** Gemeten op een actieve deroga van 21:
+een set naar 22 met `prevValue: 0` (dus bewust verkeerd) komt gewoon aan,
+`ZoneDesiredTemp` gaat naar 22. Het veld lijkt dus administratief, geen
+optimistische vergrendeling. De app houdt `_lastData` toch gelijk met wat hij net
+schreef, zodat een tweede zetje binnen de pollronde de juiste stand meestuurt.
+
+**Standaard looptijd.** De officiele client gebruikt
+`computeDefaultDerogaExpiresOn`: de klok van de ketel afgerond op 15 minuten, plus
+3 uur. Dat is in v1.3.0 overgenomen als standaard, instelbaar per apparaat via
+`deroga_hours` (1 tot 24 uur).
+
+`python-ariston-api` kent `ZoneDeroga` wel als naam maar schrijft er nooit naartoe,
+en de enige timeProgs-route daar is alleen-lezen. Vandaar dat het upstream niet
+werkt.
+
+**Upstream heeft hetzelfde, en wij lossen het nu beter op.**
+`fustom/ariston-remotethermo-home-assistant-v3` toont `ZoneDesiredTemp` en
+schrijft `ZoneComfortTemp`, exact dezelfde asymmetrie. Issue #238 (2023) vroeg
+juist om die weergave, en die is overgenomen. Issue #472 "Changing temperature
+does not work" (mei 2026) staat nog open met nul reacties. De deroga-met-expiresOn
+hierboven is daar het antwoord op; dat is waard om terug te melden.
+
+**De fix in v1.3.0.** `device.js` kijkt nu naar `ZoneMode` uit de laatste poll:
+bij 3 schrijft hij `ZoneDeroga` met een `expiresOn`, anders ongewijzigd
+`ZoneComfortTemp`. `setProperty` heeft daarvoor een optionele `extra`-parameter
+gekregen. Na elke schrijfactie wordt binnen 10 seconden opnieuw gepolt, zodat de
+tegel niet een hele pollronde een waarde toont die de cloud niet heeft
+overgenomen. Getoetst met zes eenheidstoetsen op de echte `device.js` plus een
+eindtoets die de echte code tegen de echte ketel laat schrijven.
+
+**Ook gemeten.** De gateway geeft vlak na een schrijfactie regelmatig
+`HTTP 500 ":-( Gateway error from <gw>"` op de eerstvolgende dataItems-get. Onze
+client overleeft dat door na 5 seconden opnieuw te proberen. Upstream issue
+#172 "Error 500 when updating state" gaat hier vermoedelijk over.
 
 ## Rate limits
 
