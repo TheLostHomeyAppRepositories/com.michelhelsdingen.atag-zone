@@ -1,6 +1,9 @@
 {
   "name": "com.michelhelsdingen.atag-zone",
-  "version": "1.2.2",
+  "version": "1.4.0",
   "main": "app.js",
+  "scripts": {
+    "test": "node --test"
+  },
   "dependencies": {}
 }

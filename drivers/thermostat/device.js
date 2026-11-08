@@ -9,6 +9,7 @@
 // probeert terwijl die instelling uit staat.
 
 const Homey = require('homey');
+const { resolveZoneNum } = require('../../lib/zones');
 const {
   DEFAULT_BRAND_ID,
   AristonClient,
@@ -125,8 +126,7 @@ class AristonThermostatDevice extends Homey.Device {
   }
 
   _zoneNum() {
-    const zones = this._features.zones || [{ num: 1 }];
-    return zones[0].num || 1;
+    return resolveZoneNum(this.getData(), this._features);
   }
 
   // -- Polling --

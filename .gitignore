@@ -7,3 +7,6 @@ snapshot.json
 # Materiaal van Michel, nooit in de repo
 ha-config-entry.json
 ha-entities.txt
+
+# Interne bronnenlijst: bevat gebruikersmeldingen met namen, hoort niet in een publieke repo
+BRONNEN.md

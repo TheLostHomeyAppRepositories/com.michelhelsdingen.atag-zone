@@ -21,6 +21,7 @@
 // device.js steeds de juiste base-URL gebruikt.
 
 const Homey = require('homey');
+const { buildZoneDevices } = require('../../lib/zones');
 const {
   BRANDS,
   DEFAULT_BRAND_ID,
@@ -41,6 +42,7 @@ class AristonThermostatDriver extends Homey.Driver {
       password: '',
       brandId: DEFAULT_BRAND_ID,
       plants: [],
+      client: null,
     };
 
     // Probeer de merken op volgorde; het merk dat inlogt wint. Het
@@ -74,6 +76,7 @@ class AristonThermostatDriver extends Homey.Driver {
           pairState.password = password;
           pairState.brandId = brand.id;
           pairState.plants = plants;
+          pairState.client = client;
           this.log(`Pairing login OK via ${brand.name}, ${plants.length} plant(en) gevonden`);
           return true;
         } catch (err) {
@@ -94,15 +97,23 @@ class AristonThermostatDriver extends Homey.Driver {
       return false;
     });
 
-    session.setHandler('list_devices', async () => pairState.plants.map((plant) => ({
-      name: plant.name || plant.gw || 'CV-ketel',
-      data: { id: plant.gw },
-      store: {
-        username: pairState.username,
-        password: pairState.password,
-        brand_id: pairState.brandId,
-      },
-    })));
+    session.setHandler('list_devices', async () => {
+      const devices = await Promise.all(pairState.plants.map(async (plant) => {
+        const store = {
+          username: pairState.username,
+          password: pairState.password,
+          brand_id: pairState.brandId,
+        };
+        try {
+          const features = await pairState.client.getFeatures(plant.gw);
+          return buildZoneDevices(plant, features, store);
+        } catch (err) {
+          this.log(`Features niet op te halen voor ${plant.gw}: ${err.message}`);
+          return buildZoneDevices(plant, null, store);
+        }
+      }));
+      return devices.flat();
+    });
   }
 
 }

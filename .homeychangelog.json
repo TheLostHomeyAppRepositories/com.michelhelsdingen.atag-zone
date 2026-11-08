@@ -26,5 +26,9 @@
   "1.3.0": {
     "en": "Setting the temperature now also works when a zone runs a time program. The app sets a temporary override instead of the comfort temperature, so the value no longer jumps back after a few minutes. How long that override lasts is adjustable per device, three hours by default.",
     "nl": "De temperatuur zetten werkt nu ook als een zone op een tijdprogramma staat. De app zet dan een tijdelijke afwijking in plaats van de comforttemperatuur, waardoor de waarde niet meer na een paar minuten terugspringt. Hoe lang die afwijking loopt stel je per apparaat in, standaard drie uur."
+  },
+  "1.4.0": {
+    "nl": "Meerdere zones per ketel. Heeft je installatie naast de hoofdzone nog een of meer zones, bijvoorbeeld een aparte vloerverwarmingszone, dan biedt de app die nu als los apparaat aan bij het koppelen. Bestaande apparaten blijven de zone uitlezen die ze al gebruikten.",
+    "en": "Multiple zones per boiler. If your installation has more zones besides the main one, for example a separate underfloor heating zone, the app now offers each zone as its own device when pairing. Existing devices keep reading the zone they were already using."
   }
 }
