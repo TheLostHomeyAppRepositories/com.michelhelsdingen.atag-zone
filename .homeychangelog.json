@@ -34,5 +34,9 @@
   "1.4.1": {
     "nl": "Flow-trigger voor de brander vuurt nu alleen bij de gekozen stand (aan of uit). Wijzigingen in de zone-indeling worden binnen zes uur opgepikt zonder herstart. Bij een warmtepomp volgt de ketelstatus nu de warmtepomp.",
     "en": "The burner flow trigger now only fires for the chosen state (on or off). Changes to the zone layout are picked up within six hours without a restart. On a heat pump the boiler status now follows the heat pump."
+  },
+  "1.5.0": {
+    "en": "New: system mode (summer, winter, heating only, cooling, off) for the whole installation, with a flow card to set it and one to check it. You only see the modes your installation offers, so cooling appears on a heat pump that supports it. Thanks to KroeTKroeT, tested on one heat pump; actual cooling has not been measured yet.",
+    "nl": "Nieuw: systeemstand (zomer, winter, alleen verwarmen, koelen, uit) voor de hele installatie, met een flowkaart om hem te zetten en een om hem te checken. Je ziet alleen de standen die je installatie aanbiedt, dus koelen verschijnt bij een warmtepomp die dat kan. Met dank aan KroeTKroeT, getest op een warmtepomp; echt koelen is nog niet gemeten."
   }
 }
