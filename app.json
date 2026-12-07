@@ -130,6 +130,79 @@
     "conditions": [
       {
         "title": {
+          "en": "System mode !{{is|is not}}",
+          "nl": "Systeemstand !{{is|is niet}}"
+        },
+        "titleFormatted": {
+          "en": "System mode !{{is|is not}} [[mode]]",
+          "nl": "Systeemstand !{{is|is niet}} [[mode]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=thermostat"
+          },
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "summer",
+                "label": {
+                  "en": "Summer (hot water only)",
+                  "nl": "Zomer (alleen warm water)"
+                }
+              },
+              {
+                "id": "winter",
+                "label": {
+                  "en": "Winter (heating and hot water)",
+                  "nl": "Winter (verwarmen en warm water)"
+                }
+              },
+              {
+                "id": "heating_only",
+                "label": {
+                  "en": "Heating only",
+                  "nl": "Alleen verwarmen"
+                }
+              },
+              {
+                "id": "cooling",
+                "label": {
+                  "en": "Cooling (and hot water)",
+                  "nl": "Koelen (en warm water)"
+                }
+              },
+              {
+                "id": "cooling_only",
+                "label": {
+                  "en": "Cooling only",
+                  "nl": "Alleen koelen"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit"
+                }
+              },
+              {
+                "id": "holiday",
+                "label": {
+                  "en": "Holiday",
+                  "nl": "Vakantie"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "ariston_plant_mode_is"
+      },
+      {
+        "title": {
           "en": "Water pressure !{{is|is not}} lower than",
           "nl": "Waterdruk !{{is|is niet}} lager dan"
         },
@@ -155,6 +228,78 @@
         ],
         "id": "ariston_pressure_below"
       }
+    ],
+    "actions": [
+      {
+        "title": {
+          "en": "Set the system mode",
+          "nl": "Zet de systeemstand"
+        },
+        "titleFormatted": {
+          "en": "Set the system mode to [[mode]]",
+          "nl": "Zet de systeemstand op [[mode]]"
+        },
+        "hint": {
+          "en": "Applies to the whole installation, not just one zone. Requires 'Allow writing' in the app settings. A mode your installation does not have gives an error.",
+          "nl": "Geldt voor de hele installatie, niet voor een enkele zone. Hiervoor moet 'Schrijven toestaan' aan staan in de app-instellingen. Een stand die je installatie niet heeft geeft een fout."
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=thermostat"
+          },
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "summer",
+                "label": {
+                  "en": "Summer (hot water only)",
+                  "nl": "Zomer (alleen warm water)"
+                }
+              },
+              {
+                "id": "winter",
+                "label": {
+                  "en": "Winter (heating and hot water)",
+                  "nl": "Winter (verwarmen en warm water)"
+                }
+              },
+              {
+                "id": "heating_only",
+                "label": {
+                  "en": "Heating only",
+                  "nl": "Alleen verwarmen"
+                }
+              },
+              {
+                "id": "cooling",
+                "label": {
+                  "en": "Cooling (and hot water)",
+                  "nl": "Koelen (en warm water)"
+                }
+              },
+              {
+                "id": "cooling_only",
+                "label": {
+                  "en": "Cooling only",
+                  "nl": "Alleen koelen"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Off",
+                  "nl": "Uit"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "ariston_set_plant_mode"
+      }
     ]
   },
   "drivers": [
@@ -170,7 +315,8 @@
         "measure_temperature.outdoor",
         "measure_pressure",
         "boiler_active",
-        "thermostat_mode"
+        "thermostat_mode",
+        "plant_mode"
       ],
       "capabilitiesOptions": {
         "target_temperature": {
@@ -335,6 +481,71 @@
       "uiComponent": "sensor",
       "icon": "/assets/boiler_active.svg",
       "insights": true
+    },
+    "plant_mode": {
+      "type": "enum",
+      "title": {
+        "en": "System mode",
+        "nl": "Systeemstand"
+      },
+      "desc": {
+        "en": "What the whole installation may do: heating, cooling and/or hot water",
+        "nl": "Wat de hele installatie mag doen: verwarmen, koelen en/of warm water"
+      },
+      "values": [
+        {
+          "id": "summer",
+          "title": {
+            "en": "Summer (hot water only)",
+            "nl": "Zomer (alleen warm water)"
+          }
+        },
+        {
+          "id": "winter",
+          "title": {
+            "en": "Winter (heating and hot water)",
+            "nl": "Winter (verwarmen en warm water)"
+          }
+        },
+        {
+          "id": "heating_only",
+          "title": {
+            "en": "Heating only",
+            "nl": "Alleen verwarmen"
+          }
+        },
+        {
+          "id": "cooling",
+          "title": {
+            "en": "Cooling (and hot water)",
+            "nl": "Koelen (en warm water)"
+          }
+        },
+        {
+          "id": "cooling_only",
+          "title": {
+            "en": "Cooling only",
+            "nl": "Alleen koelen"
+          }
+        },
+        {
+          "id": "off",
+          "title": {
+            "en": "Off",
+            "nl": "Uit"
+          }
+        },
+        {
+          "id": "holiday",
+          "title": {
+            "en": "Holiday",
+            "nl": "Vakantie"
+          }
+        }
+      ],
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker"
     }
   }
 }

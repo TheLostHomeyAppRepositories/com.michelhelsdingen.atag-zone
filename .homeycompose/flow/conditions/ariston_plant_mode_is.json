@@ -1,0 +1,72 @@
+{
+  "title": {
+    "en": "System mode !{{is|is not}}",
+    "nl": "Systeemstand !{{is|is niet}}"
+  },
+  "titleFormatted": {
+    "en": "System mode !{{is|is not}} [[mode]]",
+    "nl": "Systeemstand !{{is|is niet}} [[mode]]"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=thermostat"
+    },
+    {
+      "name": "mode",
+      "type": "dropdown",
+      "values": [
+        {
+          "id": "summer",
+          "label": {
+            "en": "Summer (hot water only)",
+            "nl": "Zomer (alleen warm water)"
+          }
+        },
+        {
+          "id": "winter",
+          "label": {
+            "en": "Winter (heating and hot water)",
+            "nl": "Winter (verwarmen en warm water)"
+          }
+        },
+        {
+          "id": "heating_only",
+          "label": {
+            "en": "Heating only",
+            "nl": "Alleen verwarmen"
+          }
+        },
+        {
+          "id": "cooling",
+          "label": {
+            "en": "Cooling (and hot water)",
+            "nl": "Koelen (en warm water)"
+          }
+        },
+        {
+          "id": "cooling_only",
+          "label": {
+            "en": "Cooling only",
+            "nl": "Alleen koelen"
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "en": "Off",
+            "nl": "Uit"
+          }
+        },
+        {
+          "id": "holiday",
+          "label": {
+            "en": "Holiday",
+            "nl": "Vakantie"
+          }
+        }
+      ]
+    }
+  ]
+}

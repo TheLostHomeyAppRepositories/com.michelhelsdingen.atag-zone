@@ -1,0 +1,65 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "System mode",
+    "nl": "Systeemstand"
+  },
+  "desc": {
+    "en": "What the whole installation may do: heating, cooling and/or hot water",
+    "nl": "Wat de hele installatie mag doen: verwarmen, koelen en/of warm water"
+  },
+  "values": [
+    {
+      "id": "summer",
+      "title": {
+        "en": "Summer (hot water only)",
+        "nl": "Zomer (alleen warm water)"
+      }
+    },
+    {
+      "id": "winter",
+      "title": {
+        "en": "Winter (heating and hot water)",
+        "nl": "Winter (verwarmen en warm water)"
+      }
+    },
+    {
+      "id": "heating_only",
+      "title": {
+        "en": "Heating only",
+        "nl": "Alleen verwarmen"
+      }
+    },
+    {
+      "id": "cooling",
+      "title": {
+        "en": "Cooling (and hot water)",
+        "nl": "Koelen (en warm water)"
+      }
+    },
+    {
+      "id": "cooling_only",
+      "title": {
+        "en": "Cooling only",
+        "nl": "Alleen koelen"
+      }
+    },
+    {
+      "id": "off",
+      "title": {
+        "en": "Off",
+        "nl": "Uit"
+      }
+    },
+    {
+      "id": "holiday",
+      "title": {
+        "en": "Holiday",
+        "nl": "Vakantie"
+      }
+    }
+  ],
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker"
+}

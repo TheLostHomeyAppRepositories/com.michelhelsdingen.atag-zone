@@ -38,6 +38,12 @@ class AristonApp extends Homey.App {
 
     const pressureBelow = this.homey.flow.getConditionCard('ariston_pressure_below');
     pressureBelow.registerRunListener((args) => this._checkPressureBelow(args));
+
+    const setPlantMode = this.homey.flow.getActionCard('ariston_set_plant_mode');
+    setPlantMode.registerRunListener(({ device, mode }) => device.setPlantMode(mode));
+
+    const plantModeIs = this.homey.flow.getConditionCard('ariston_plant_mode_is');
+    plantModeIs.registerRunListener(({ device, mode }) => device.getCapabilityValue('plant_mode') === mode);
   }
 
   async _checkPressureBelow(args) {
