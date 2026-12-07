@@ -249,6 +249,29 @@ eindtoets die de echte code tegen de echte ketel laat schrijven.
 client overleeft dat door na 5 seconden opnieuw te proberen. Upstream issue
 #172 "Error 500 when updating state" gaat hier vermoedelijk over.
 
+## Systeemstand (PlantMode) bij een warmtepomp met koeling (uitgelezen 28-11-2026)
+
+ATAG One Zone met lucht/water-warmtepomp, `sys` 3, `hpmpSys` true, firmware
+122.135.76G, een zone.
+
+| item | opties |
+|---|---|
+| `PlantMode` (zone 0) | 0 Summer, 1 Winter, 2 Heating only, 3 Cooling, 5 OFF |
+| `ZoneMode` (zone 1) | 0 OFF, 2 Manual, 3 Time program |
+| `Holiday` (zone 0) | 0, 1 (los item, dus geen `PlantMode` 6) |
+
+- `IsFlameOn` en `ChFlowTemp` komen niet terug, `IsHeatingPumpOn` wel.
+- `distinctHeatCoolSetpoints` is true: `ZoneDesiredTemp` volgt de systeemstand.
+
+Geschreven op 07-12-2026, met `ZoneMode` op 3 (Time program):
+
+- 1 -> 0 -> 1 en 1 -> 3 -> 1 worden geaccepteerd en blijven staan na een herpoll.
+  Stand 0 was ook zichtbaar in de ATAG-app.
+- In stand 3 ging `ZoneDesiredTemp` van 19,5 naar 20, terug in stand 1 weer naar
+  19,5. Dat kwam pas een halve minuut na het schrijven door.
+- Stand 3 stond 38 seconden aan, dus echt koelen is niet gemeten. Een
+  doeltemperatuur schrijven in stand 3 ook niet.
+
 ## Rate limits
 
 Niet expliciet tegen een limiet aangelopen bij de handvol requests in deze

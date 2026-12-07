@@ -10,7 +10,8 @@
     "measure_temperature.outdoor",
     "measure_pressure",
     "boiler_active",
-    "thermostat_mode"
+    "thermostat_mode",
+    "plant_mode"
   ],
   "capabilitiesOptions": {
     "target_temperature": {

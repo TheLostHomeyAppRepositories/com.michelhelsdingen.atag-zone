@@ -1,0 +1,69 @@
+{
+  "title": {
+    "en": "Set the system mode",
+    "nl": "Zet de systeemstand"
+  },
+  "titleFormatted": {
+    "en": "Set the system mode to [[mode]]",
+    "nl": "Zet de systeemstand op [[mode]]"
+  },
+  "hint": {
+    "en": "Applies to the whole installation, not just one zone. Requires 'Allow writing' in the app settings. A mode your installation does not have gives an error.",
+    "nl": "Geldt voor de hele installatie, niet voor een enkele zone. Hiervoor moet 'Schrijven toestaan' aan staan in de app-instellingen. Een stand die je installatie niet heeft geeft een fout."
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=thermostat"
+    },
+    {
+      "name": "mode",
+      "type": "dropdown",
+      "values": [
+        {
+          "id": "summer",
+          "label": {
+            "en": "Summer (hot water only)",
+            "nl": "Zomer (alleen warm water)"
+          }
+        },
+        {
+          "id": "winter",
+          "label": {
+            "en": "Winter (heating and hot water)",
+            "nl": "Winter (verwarmen en warm water)"
+          }
+        },
+        {
+          "id": "heating_only",
+          "label": {
+            "en": "Heating only",
+            "nl": "Alleen verwarmen"
+          }
+        },
+        {
+          "id": "cooling",
+          "label": {
+            "en": "Cooling (and hot water)",
+            "nl": "Koelen (en warm water)"
+          }
+        },
+        {
+          "id": "cooling_only",
+          "label": {
+            "en": "Cooling only",
+            "nl": "Alleen koelen"
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "en": "Off",
+            "nl": "Uit"
+          }
+        }
+      ]
+    }
+  ]
+}

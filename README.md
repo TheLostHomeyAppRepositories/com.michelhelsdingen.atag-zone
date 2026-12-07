@@ -16,8 +16,11 @@ one app supports all four brands.
   Chaffoteaux or ELCO. Chaffoteaux and ELCO use the same cloud platform
   but have not been tested against a real account.
 - Polling every 3 minutes (configurable in the device settings).
-- Flow cards: water pressure below X (condition), burner started/stopped
-  (trigger).
+- System mode of the whole installation (summer, winter, heating only,
+  cooling, off). Only the modes your installation offers are shown, so
+  cooling appears on a heat pump that supports it.
+- Flow cards: water pressure below X and system mode is X (conditions),
+  burner started/stopped (trigger), set the system mode (action).
 - Automatic re-authentication when the session expires, and the device is
   marked unavailable (and recovers automatically) when the cloud can't be
   reached.
@@ -25,8 +28,8 @@ one app supports all four brands.
 ## Writing to the boiler
 
 By default this app only reads your installation. It never changes
-anything on your boiler. If you want to control the target temperature or
-the thermostat mode from Homey, enable "Allow writing to the boiler" in
+anything on your boiler. If you want to control the target temperature,
+the thermostat mode or the system mode from Homey, enable "Allow writing to the boiler" in
 the app settings first. Until you do, changing the target temperature or
 mode tile in Homey will show an error instead of silently doing nothing.
 
@@ -65,16 +68,19 @@ merken.
   NET, Chaffoteaux of ELCO. Chaffoteaux en ELCO gebruiken hetzelfde
   cloudplatform maar zijn niet getest tegen een echt account.
 - Ververst elke 3 minuten (instelbaar in de apparaatinstellingen).
-- Flow-kaarten: waterdruk lager dan X (conditie), brander gestart/gestopt
-  (trigger).
+- Systeemstand van de hele installatie (zomer, winter, alleen verwarmen,
+  koelen, uit). Je ziet alleen de standen die je installatie aanbiedt, dus
+  koelen verschijnt bij een warmtepomp die dat kan.
+- Flow-kaarten: waterdruk lager dan X en systeemstand is X (condities),
+  brander gestart/gestopt (trigger), zet de systeemstand (actie).
 - Herauthenticatie als de sessie verloopt, en het apparaat wordt
   unavailable (en herstelt vanzelf) als de cloud niet bereikbaar is.
 
 ## Schrijven naar de ketel
 
 Standaard leest deze app alleen je installatie uit. Er verandert nooit
-iets aan je ketel. Wil je de doeltemperatuur of de thermostaatmodus vanuit
-Homey kunnen bedienen, zet dan eerst "Schrijven naar de ketel toestaan"
+iets aan je ketel. Wil je de doeltemperatuur, de thermostaatmodus of de
+systeemstand vanuit Homey kunnen bedienen, zet dan eerst "Schrijven naar de ketel toestaan"
 aan in de app-instellingen. Tot die tijd geeft het wijzigen van de
 doeltemperatuur- of modus-tegel in Homey een foutmelding in plaats van
 stilletjes niets te doen.

@@ -4,13 +4,14 @@
 //
 // Polt de cloud op een instelbaar interval (standaard 3 minuten) en zet de
 // waarden op de Homey-capabilities. Schrijven (target_temperature,
-// thermostat_mode) is standaard uitgeschakeld via de app-brede instelling
-// "Schrijven toestaan" en gooit een duidelijke fout als iemand het toch
+// thermostat_mode, plant_mode) is standaard uitgeschakeld via de app-brede
+// instelling "Schrijven toestaan" en gooit een duidelijke fout als iemand het toch
 // probeert terwijl die instelling uit staat.
 
 const Homey = require('homey');
 const { resolveZoneNum } = require('../../lib/zones');
 const { boilerActiveFromData, featuresNeedRefresh } = require('../../lib/boiler');
+const { offeredPlantModes, plantModeCode, plantModeFromData } = require('../../lib/plantMode');
 const {
   DEFAULT_BRAND_ID,
   AristonClient,
@@ -41,6 +42,7 @@ class AristonThermostatDevice extends Homey.Device {
     this._utcOffsetAt = 0;
     this._derogaActive = null;
     this._featuresAt = 0;
+    this._plantModesShown = null;
 
     const store = this.getStore();
     const username = store.username || '';
@@ -59,6 +61,15 @@ class AristonThermostatDevice extends Homey.Device {
 
     this.registerCapabilityListener('target_temperature', (value) => this._onSetTargetTemperature(value));
     this.registerCapabilityListener('thermostat_mode', (value) => this._onSetThermostatMode(value));
+
+    // Apparaten van voor deze versie krijgen een nieuwe capability niet vanzelf.
+    // Lukt dat niet, dan werkt de rest van de thermostaat gewoon door.
+    try {
+      if (!this.hasCapability('plant_mode')) await this.addCapability('plant_mode');
+      this.registerCapabilityListener('plant_mode', (value) => this.setPlantMode(value));
+    } catch (err) {
+      this.error(`Systeemstand toevoegen mislukt: ${err.message}`);
+    }
 
     this._schedulePoll(0);
     this.log(`AristonThermostatDevice ready: ${this.getName()} (gw ${this._gw})`);
@@ -241,6 +252,24 @@ class AristonThermostatDevice extends Homey.Device {
         await this.setCapabilityValue('thermostat_mode', mapped);
       }
     }
+
+    // Een probleem met de systeemstand mag de thermostaat niet onbereikbaar maken.
+    await this._applyPlantMode(data).catch((err) => this.log(`Systeemstand niet bijgewerkt: ${err.message}`));
+  }
+
+  async _applyPlantMode(data) {
+    // Opties zetten is duur en blijft bewaard, dus alleen als de lijst wijzigt.
+    const offered = offeredPlantModes(data);
+    const key = offered.join(',');
+    if (offered.length > 0 && key !== this._plantModesShown) {
+      const { values } = this.homey.manifest.capabilities.plant_mode;
+      await this.setCapabilityOptions('plant_mode', { values: values.filter((v) => offered.includes(v.id)) });
+      this._plantModesShown = key;
+      this.log(`Systeemstanden van dit toestel: ${key}`);
+    }
+
+    const mode = plantModeFromData(data);
+    if (mode) await this.setCapabilityValue('plant_mode', mode);
   }
 
   async _fireBoilerTrigger(isOn) {
@@ -320,6 +349,28 @@ class AristonThermostatDevice extends Homey.Device {
     this._updateLastData('ZoneMode', zone, modeValue);
     this.log(`thermostat_mode -> ${value} (ZoneMode=${modeValue}, zone ${zone})`);
     this._schedulePoll(10000);
+  }
+
+  // Zonder underscore: de flowkaart in app.js gebruikt dezelfde weg als de tegel.
+  async setPlantMode(value) {
+    if (!this._writeEnabled()) {
+      throw new Error(
+        "Schrijven naar de ketel staat uit. Zet 'Schrijven toestaan' aan in de "
+        + 'app-instellingen om de systeemstand te wijzigen.',
+      );
+    }
+    const code = plantModeCode(this._lastData, value);
+    const currentValue = findItem(this._lastData, 'PlantMode').value;
+
+    if (!this._client.isAuthenticated) {
+      await this._client.login();
+    }
+    await this._client.setProperty(this._gw, this._features, 'PlantMode', code, currentValue, 0);
+    this._updateLastData('PlantMode', 0, code);
+    this.log(`plant_mode -> ${value} (PlantMode=${code})`);
+    this._schedulePoll(10000);
+    // Bij een flowkaart zet Homey de waarde niet zelf.
+    await this.setCapabilityValue('plant_mode', value);
   }
 
   async onDeleted() {
