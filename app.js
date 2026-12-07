@@ -3,6 +3,7 @@
 // Ariston NET / ATAG Zone -- Homey App: bedien je cv-ketel en kamerthermostaat.
 
 const Homey = require('homey');
+const { boilerStateMatches } = require('./lib/boiler');
 
 class AristonApp extends Homey.App {
   async onInit() {
@@ -17,8 +18,8 @@ class AristonApp extends Homey.App {
   async fireBoilerStatusChanged(device, isOn) {
     if (!this._boilerStatusTrigger) return;
     try {
+      // App-level kaart zonder device-arg: getTriggerCard, trigger(tokens, state).
       await this._boilerStatusTrigger.trigger(
-        device,
         { is_flame_on: isOn },
         { state: isOn ? 'on' : 'off' },
       );
@@ -30,9 +31,10 @@ class AristonApp extends Homey.App {
   // -- Flow card registratie --
 
   async _registerFlowCards() {
-    this._boilerStatusTrigger = this.homey.flow.getDeviceTriggerCard(
+    this._boilerStatusTrigger = this.homey.flow.getTriggerCard(
       'ariston_boiler_status_changed',
     );
+    this._boilerStatusTrigger.registerRunListener((args, state) => boilerStateMatches(args, state));
 
     const pressureBelow = this.homey.flow.getConditionCard('ariston_pressure_below');
     pressureBelow.registerRunListener((args) => this._checkPressureBelow(args));

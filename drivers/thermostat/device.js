@@ -10,6 +10,7 @@
 
 const Homey = require('homey');
 const { resolveZoneNum } = require('../../lib/zones');
+const { boilerActiveFromData, featuresNeedRefresh } = require('../../lib/boiler');
 const {
   DEFAULT_BRAND_ID,
   AristonClient,
@@ -39,6 +40,7 @@ class AristonThermostatDevice extends Homey.Device {
     this._utcOffsetMin = null;
     this._utcOffsetAt = 0;
     this._derogaActive = null;
+    this._featuresAt = 0;
 
     const store = this.getStore();
     const username = store.username || '';
@@ -167,8 +169,16 @@ class AristonThermostatDevice extends Homey.Device {
     if (!this._client.isAuthenticated) {
       await this._client.login();
     }
-    if (!this._features || Object.keys(this._features).length === 0) {
-      this._features = await this._client.getFeatures(this._gw);
+    // Features periodiek verversen, zodat een gewijzigde zone-indeling zonder
+    // herstart zichtbaar wordt. Faalt dat, dan blijven de oude features staan.
+    if (featuresNeedRefresh(this._features, this._featuresAt, Date.now())) {
+      try {
+        this._features = await this._client.getFeatures(this._gw);
+        this._featuresAt = Date.now();
+      } catch (err) {
+        if (!this._features || Object.keys(this._features).length === 0) throw err;
+        this.log(`Features verversen mislukt, oude blijven in gebruik: ${err.message}`);
+      }
     }
     const data = await this._client.getProperties(this._gw, this._features);
 
@@ -200,9 +210,9 @@ class AristonThermostatDevice extends Homey.Device {
       await this.setCapabilityValue('measure_pressure', pressure.value);
     }
 
-    const flame = findItem(data, 'IsFlameOn');
-    if (flame && flame.value !== null && flame.value !== undefined) {
-      const isOn = Boolean(flame.value);
+    // IsFlameOn, bij een warmtepomp IsHeatingPumpOn.
+    const isOn = boilerActiveFromData(data);
+    if (isOn !== null) {
       let previous = null;
       try {
         previous = this.getCapabilityValue('boiler_active');

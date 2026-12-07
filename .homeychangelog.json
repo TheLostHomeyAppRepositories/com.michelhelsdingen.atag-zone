@@ -30,5 +30,9 @@
   "1.4.0": {
     "nl": "Meerdere zones per ketel. Heeft je installatie naast de hoofdzone nog een of meer zones, bijvoorbeeld een aparte vloerverwarmingszone, dan biedt de app die nu als los apparaat aan bij het koppelen. Bestaande apparaten blijven de zone uitlezen die ze al gebruikten.",
     "en": "Multiple zones per boiler. If your installation has more zones besides the main one, for example a separate underfloor heating zone, the app now offers each zone as its own device when pairing. Existing devices keep reading the zone they were already using."
+  },
+  "1.4.1": {
+    "nl": "Flow-trigger voor de brander vuurt nu alleen bij de gekozen stand (aan of uit). Wijzigingen in de zone-indeling worden binnen zes uur opgepikt zonder herstart. Bij een warmtepomp volgt de ketelstatus nu de warmtepomp.",
+    "en": "The burner flow trigger now only fires for the chosen state (on or off). Changes to the zone layout are picked up within six hours without a restart. On a heat pump the boiler status now follows the heat pump."
   }
 }
