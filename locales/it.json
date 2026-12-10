@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "title": "Ariston NET - Impostazioni"
+  },
+  "errors": {
+    "invalid_credentials": "Credenziali non valide",
+    "connection_timeout": "Connessione ad Ariston NET scaduta",
+    "no_plants": "Accesso riuscito, ma su questo account non ci sono impianti di riscaldamento. Usa lo stesso account dell'app Ariston NET o ATAG Zone.",
+    "write_disabled": "La scrittura sulla caldaia è disattivata",
+    "unknown_error": "Si è verificato un errore sconosciuto",
+    "empty_fields": "Inserisci indirizzo e-mail e password.",
+    "water_heater_only": "Accesso riuscito, ma su questo account c'è solo uno scaldacqua (Velis o Lydos). Questa app supporta caldaie e pompe di calore con termostato ambiente, non scaldacqua.",
+    "connection": "Impossibile raggiungere i server Ariston/ATAG: __message__"
+  },
+  "drivers": {
+    "thermostat": {
+      "name": "Caldaia (Ariston NET / ATAG Zone)",
+      "description": "Caldaia con termostato ambiente tramite il cloud Ariston NET o ATAG Zone."
+    }
+  }
+}

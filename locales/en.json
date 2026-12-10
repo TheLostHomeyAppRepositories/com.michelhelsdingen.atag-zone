@@ -5,9 +5,12 @@
   "errors": {
     "invalid_credentials": "Invalid credentials",
     "connection_timeout": "Connection to Ariston-net timed out",
-    "no_plants": "No installations found on this account",
+    "no_plants": "Logged in, but there are no heating installations on this account. Use the same account you use in the Ariston NET or ATAG Zone app.",
     "write_disabled": "Writing to the boiler is disabled",
-    "unknown_error": "An unknown error occurred"
+    "unknown_error": "An unknown error occurred",
+    "empty_fields": "Please enter your e-mail address and password.",
+    "water_heater_only": "Logged in, but this account only has a water heater (Velis or Lydos). This app supports boilers and heat pumps with a room thermostat, not water heaters.",
+    "connection": "Cannot reach the Ariston/ATAG servers: __message__"
   },
   "drivers": {
     "thermostat": {

@@ -5,9 +5,12 @@
   "errors": {
     "invalid_credentials": "Ongeldige inloggegevens",
     "connection_timeout": "Verbinding met Ariston-net verlopen",
-    "no_plants": "Geen installaties gevonden op dit account",
+    "no_plants": "Ingelogd, maar er staan geen verwarmingsinstallaties op dit account. Gebruik hetzelfde account als in de Ariston NET- of ATAG Zone-app.",
     "write_disabled": "Schrijven naar de ketel staat uit",
-    "unknown_error": "Er is een onbekende fout opgetreden"
+    "unknown_error": "Er is een onbekende fout opgetreden",
+    "empty_fields": "Vul je e-mailadres en wachtwoord in.",
+    "water_heater_only": "Ingelogd, maar op dit account staat alleen een boiler (Velis of Lydos). Deze app ondersteunt cv-ketels en warmtepompen met kamerthermostaat, geen boilers.",
+    "connection": "Kan de servers van Ariston/ATAG niet bereiken: __message__"
   },
   "drivers": {
     "thermostat": {
